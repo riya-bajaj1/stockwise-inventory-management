@@ -15,7 +15,7 @@ function Login({ onLogin, onSwitch }) {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        "https://stockwise-backend-q2rr.onrender.com/api/auth/login",
         { email, password }
       );
 
