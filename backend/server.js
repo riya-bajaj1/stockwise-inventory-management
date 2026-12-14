@@ -4,7 +4,7 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
-const Product = require("./models/Product");
+const Product = require("./models/product");
 
 const app = express();
 
@@ -42,7 +42,7 @@ app.put("/api/products/:id", async (req, res) => {
         const updatedProduct = await Product.findByIdAndUpdate(
             req.params.id,
             req.body,
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         );
 
         if (!updatedProduct) {
@@ -78,13 +78,13 @@ app.delete("/api/products/:id", async (req, res) => {
 });
 
 // Connect to MongoDB and start server
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully!");
 
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
         });
     })
