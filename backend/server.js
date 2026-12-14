@@ -5,29 +5,36 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 
 const Product = require("./models/product");
+const authRoutes = require("./routes/authRoutes");
+const auth = require("./middleware/auth");
 const { generateInventoryAnswer } = require("./aiService");
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-
-// GET: Retrieve all products
-app.get("/api/products", async (req, res) => {
+app.use("/api/auth", authRoutes);
+console.log("AUTH ROUTER MOUNTED");
+console.log("AUTH ROUTES:", authRoutes.stack.map(r => r.route?.path));
+// GET: Retrieve products belonging to the logged-in user
+app.get("/api/products", auth, async (req, res) => {
     try {
-        const products = await Product.find();
+        const products = await Product.find({
+            userId: req.user.id
+        });
+
         res.json(products);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
 });
-
 // POST: Add a new product
-app.post("/api/products", async (req, res) => {
+app.post("/api/products", auth, async (req, res) => {
     try {
         const newProduct = new Product({
-            ...req.body,
-            targetStock: req.body.targetStock ?? 10
-        });
+    ...req.body,
+    userId: req.user.id,
+    targetStock: req.body.targetStock ?? 10
+});
 
         const savedProduct = await newProduct.save();
 
@@ -40,12 +47,26 @@ app.post("/api/products", async (req, res) => {
     }
 });
 // PUT: Update an existing product
-app.put("/api/products/:id", async (req, res) => {
+app.put("/api/products/:id", auth, async (req, res) => {
     try {
-        const updatedProduct = await Product.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { returnDocument: "after", runValidators: true }
+        const { name, category, quantity, price, targetStock } = req.body;
+
+        const updatedProduct = await Product.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.user.id
+            },
+            {
+                name,
+                category,
+                quantity,
+                price,
+                targetStock
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
         );
 
         if (!updatedProduct) {
@@ -64,10 +85,12 @@ app.put("/api/products/:id", async (req, res) => {
 });
 
 // DELETE: Remove a product
-app.delete("/api/products/:id", async (req, res) => {
+app.delete("/api/products/:id", auth,async (req, res) => {
     try {
-        const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-
+        const deletedProduct = await Product.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.user.id
+        });
         if (!deletedProduct) {
             return res.status(404).json({
                 message: "Product not found"
@@ -80,9 +103,10 @@ app.delete("/api/products/:id", async (req, res) => {
     }
 });
 // GET: Smart Restock Recommendations
-app.get("/api/products/restock", async (req, res) => {
+app.get("/api/products/restock", auth,async (req, res) => {
     try {
-        const products = await Product.find();
+       const products = await Product.find({ userId: req.user.id });
+
 
         const recommendations = products.map(product => ({
             _id: product._id,
@@ -101,7 +125,7 @@ app.get("/api/products/restock", async (req, res) => {
     }
 });
 // POST: Ask StockWise AI
-app.post("/api/ai/ask", async (req, res) => {
+app.post("/api/ai/ask", auth, async (req, res) => {
     try {
         const { question } = req.body;
 
@@ -111,7 +135,7 @@ app.post("/api/ai/ask", async (req, res) => {
             });
         }
 
-        const products = await Product.find();
+        const products = await Product.find({ userId: req.user.id });
 
         const answer = await generateInventoryAnswer(
             question.trim(),

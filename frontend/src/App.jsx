@@ -1,10 +1,43 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
+import Login from "./components/Login";
+import Register from "./components/Register";
 import "./App.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 function App() {
+  const [token, setToken] = useState(
+  () => localStorage.getItem("stockwise_token")
+);
+
+const [authMode, setAuthMode] = useState("login");
+
+const [currentUser, setCurrentUser] = useState(() => {
+  const savedUser = localStorage.getItem("stockwise_user");
+  return savedUser ? JSON.parse(savedUser) : null;
+});
+const handleAuthSuccess = (data) => {
+  localStorage.setItem("stockwise_token", data.token);
+  localStorage.setItem("stockwise_user", JSON.stringify(data.user));
+
+  axios.defaults.headers.common.Authorization = `Bearer ${data.token}`;
+
+  setCurrentUser(data.user);
+  setToken(data.token);
+};
+
+const handleLogout = () => {
+  localStorage.removeItem("stockwise_token");
+  localStorage.removeItem("stockwise_user");
+
+  delete axios.defaults.headers.common.Authorization;
+
+  setCurrentUser(null);
+  setToken(null);
+  setProducts([]);
+  setRestockItems([]);
+  setAuthMode("login");
+};
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -62,9 +95,17 @@ const fetchRestockItems = async () => {
   }
 };
   useEffect(() => {
+  if (!token) {
+    setLoading(false);
+    setRestockLoading(false);
+    return;
+  }
+
+  axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+
   fetchProducts();
   fetchRestockItems();
-}, []);
+}, [token]);
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -202,13 +243,22 @@ const handleAskAI = async (e) => {
     return matchesSearch && matchesCategory;
   });
 
+if (!token) {
+  return authMode === "login" ? (
+    <Login onLogin={handleAuthSuccess} onSwitch={() => setAuthMode("register")} />
+  ) : (
+    <Register onRegister={handleAuthSuccess} onSwitch={() => setAuthMode("login")} />
+  );
+}
+
 return (
   <div className="dashboard">
     <header>
-      <h1>StockWise</h1>
-      <p>Inventory Management Dashboard</p>
-    </header>
-
+  <h1>StockWise</h1>
+  <p>Inventory Management Dashboard</p>
+  <p>Welcome, {currentUser?.name}</p>
+  <button onClick={handleLogout}>Logout</button>
+</header>
     <section className="stats">
       <div className="stat-card">
         <h3>Total Products</h3>
@@ -345,6 +395,7 @@ return (
                 <th>Category</th>
                 <th>Quantity</th>
                 <th>Price</th>
+                <th>Target Stock</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -369,7 +420,9 @@ return (
                   <td>
                     ₹{product.price.toLocaleString("en-IN")}
                   </td>
-
+                  <td>
+                     {product.targetStock ?? 10}
+                  </td>
                   <td>
                     <button
                       className="edit-button"
