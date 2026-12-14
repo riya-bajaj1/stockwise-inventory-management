@@ -16,7 +16,7 @@ function Register({ onRegister, onSwitch }) {
 
     try {
       const response = await axios.post(
-      "https://stockwise-backend-q2rr.onrender.com/api/auth/register"
+      "https://stockwise-backend-q2rr.onrender.com/api/auth/register",
         { name, email, password }
       );
 
