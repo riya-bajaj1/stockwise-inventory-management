@@ -20,10 +20,11 @@ function App() {
     price: ""
   });
 
-  const fetchProducts = async () => {
+  
+const fetchProducts = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/products"
+        `${import.meta.env.VITE_API_URL}/api/products`
       );
       setProducts(response.data);
       setError("");
@@ -33,6 +34,7 @@ function App() {
       setLoading(false);
     }
   };
+
 
   useEffect(() => {
     fetchProducts();
@@ -66,19 +68,19 @@ function App() {
     };
 
     try {
-      if (editingId) {
-        await axios.put(
-          `http://localhost:5000/api/products/${editingId}`,
-          productData
-        );
-        alert("Product updated successfully!");
-      } else {
-        await axios.post(
-          "http://localhost:5000/api/products",
-          productData
-        );
-        alert("Product added successfully!");
-      }
+  if (editingId) {
+    await axios.put(
+      `${import.meta.env.VITE_API_URL}/api/products/${editingId}`,
+      productData
+    );
+    alert("Product updated successfully!");
+  } else {
+    await axios.post(
+      `${import.meta.env.VITE_API_URL}/api/products`,
+      productData
+    );
+    alert("Product added successfully!");
+  }
 
       resetForm();
       fetchProducts();
@@ -108,7 +110,7 @@ function App() {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/products/${id}`
+        `${import.meta.env.VITE_API_URL}/api/products/${id}`
       );
 
       alert("Product deleted successfully!");
@@ -316,7 +318,7 @@ function App() {
                         onClick={() => handleEdit(product)}
                       >
                         Edit
-                      </button>
+                      </button> 
 
                       <button
                         className="delete-button"
