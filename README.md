@@ -9,17 +9,17 @@ StockWise is a full-stack inventory management application where each registered
 
 **Dashboard**
 
-![Dashboard] <img width="914" height="529" alt="dashboard" src="https://github.com/user-attachments/assets/4970c111-e64f-4d6c-80d3-895edb0f0e22" />
+<img width="914" height="529" alt="dashboard" src="https://github.com/user-attachments/assets/4970c111-e64f-4d6c-80d3-895edb0f0e22" />
 
 
 **Smart restock recommendations**
 
-![Restock recommendations] <img width="910" height="529" alt="restock recommendations" src="https://github.com/user-attachments/assets/2d794b82-d9f5-4c10-8f8e-d97cfa4a4921" />
+<img width="910" height="529" alt="restock recommendations" src="https://github.com/user-attachments/assets/2d794b82-d9f5-4c10-8f8e-d97cfa4a4921" />
 
 
 **AI inventory assistant**
 
-![AI assistant] <img width="911" height="528" alt="AI-assisstant" src="https://github.com/user-attachments/assets/8c94c6b6-21ff-42d3-9142-3e815b67344b" />
+<img width="911" height="528" alt="AI-assisstant" src="https://github.com/user-attachments/assets/8c94c6b6-21ff-42d3-9142-3e815b67344b" />
 
 
 ## Features
@@ -137,6 +137,8 @@ Open the local URL shown by Vite.
 | `JWT_SECRET` | backend/.env | Secret used to sign JWTs |
 | `GROQ_API_KEY` | backend/.env | Groq API key for the AI assistant |
 | `VITE_API_URL` | frontend/.env | Backend API base URL |
+
+**Note:** `VITE_API_URL` is a public frontend environment variable. Never store secrets such as `JWT_SECRET` or `GROQ_API_KEY` in frontend environment variables.
 
 **Security:** Never commit `.env` files, database credentials, JWT secrets or API keys to GitHub.
 
